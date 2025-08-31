@@ -17,8 +17,11 @@ pub fn build(b: *std.Build) void {
 
     const exe = b.addExecutable(.{
         .name = "cpython",
-        .target = target,
-        .optimize = optimize,
+        .root_module = b.createModule(.{
+            .target = target,
+            .optimize = optimize,
+            .strip = (optimize != .Debug),
+        }),
     });
     exe.linkLibrary(libz_dep.artifact("z"));
     exe.linkLibrary(openssl_dep.artifact("openssl"));
@@ -31,7 +34,7 @@ pub fn build(b: *std.Build) void {
 
     @setEvalBranchQuota(10000);
     exe.addConfigHeader(b.addConfigHeader(.{
-        .style = .{ .autoconf = b.path("pyconfig.h.in") },
+        .style = .{ .autoconf_undef = b.path("pyconfig.h.in") },
         .include_path = "pyconfig.h",
     }, .{
         .ALIGNOF_LONG = 8,
